@@ -1363,7 +1363,7 @@ function moreHtml(){
     if(DEFERRED)h+='<button type="button" class="btn" data-act="install">Nainstalovat jako aplikaci</button>';
     else h+='<p class="hint">'+(ios?'Na iPhonu: klepni na Sdílet a pak na Přidat na plochu.':'V nabídce prohlížeče zvol Přidat na plochu nebo Nainstalovat aplikaci.')+'</p>';
   }
-  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 1. 12. · C</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
+  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 1. 12. · D</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
   return h;
 }
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
@@ -1540,7 +1540,8 @@ function knihovnaHtml(){
       gl.map(function(g){return '<div class="lrow"><div><b>'+esc(g.n)+'</b></div>'+kdots('gr:'+g.k,[['rengear','Přejmenovat',g.n],[g.del[0],'Smazat',g.del[1],'dng']])+'</div>'}).join('')+'</div>'+
       (Object.keys(GEAR_HID).length?'<p class="hint"><button class="btn small" data-act="restoregear">Obnovit smazané pomůcky ('+Object.keys(GEAR_HID).length+')</button></p>':'');
   }
-  var nh=Object.keys(HIDDEN).length;
+  var nh=Object.keys(HIDDEN).filter(function(k){return BASE_LIB&&BASE_LIB.some(function(l){return bkey(l.n)===k})}).length;
+  if(nh)h+='<p class="hint" style="margin-top:12px"><button class="btn small" data-act="libhidden">Obnovit smazaná základní cvičení ('+nh+')</button></p>';
   return h+'</div></section>';
 }
 function normTab(){
@@ -3932,7 +3933,8 @@ function doConfirm(what,id){
     var rq=String(id).split('|'),rso=CUSTOM_SHOP[rq[0]];
     if(rso){var rs2=clone(rso);rs2.claims=(rs2.claims||[]).filter(function(c){return c.id!==rq[1]});rs2.fin=false;CUSTOM_SHOP[rq[0]]=rs2;W('shop/'+rq[0],rs2);closeModal();renderAll();toast('Odměna vrácena, body jsou zpět')}
   }else if(what==='dellib'){
-    delete CUSTOM_LIB[id];rebuildLib();Wdel('lib/'+id);renderAll();toast('Cvičení odebráno z knihovny');
+    var dn0=CUSTOM_LIB[id]&&CUSTOM_LIB[id].name,hk0=dn0&&bkey(dn0),back0=!!(hk0&&HIDDEN[hk0]&&BASE_LIB&&BASE_LIB.some(function(l){return bkey(l.n)===hk0}));
+    delete CUSTOM_LIB[id];if(back0){delete HIDDEN[hk0];Wdel('libhide/'+hk0)}rebuildLib();Wdel('lib/'+id);renderAll();toast(back0?'Tvoje kopie smazána, vrátila se základní verze cvičení':'Cvičení odebráno z knihovny');
   }else if(what==='claim'){
     var cs=CUSTOM_SHOP[id];
     if(cs){
@@ -4090,6 +4092,10 @@ document.addEventListener('click',function(e){
     case 'cgtoggle':var gk2=b.getAttribute('data-k');view.lb=view.lb||{};view.lb[gk2]=(gk2==='gear'||gk2==='fam'||gk2==='rpast'||gk2.indexOf('pl:')===0||gk2.indexOf('cat:')===0)?!(view.lb[gk2]===true):((view.lb[gk2]===undefined)?false:!view.lb[gk2]);renderMain();break;
     case 'kmenu':var kk2=b.getAttribute('data-k');view.km=(view.km===kk2)?null:kk2;renderMain();fixMenus();break;
     case 'editbase':var eb=LIB[+rid];if(eb)openExForm({name:eb.n,cat:eb.c,sets:eb.s,reps:eb.r,min:eb.m,rest:eb.p,desc:eb.d,video:eb.video||'',imgs:(eb.imgs||[]).slice(),gear:(eb.gear||[]).slice(),note:''},{id:null,replace:bkey(eb.n)});break;
+    case 'libhidden':(function(){var ks=Object.keys(HIDDEN).filter(function(k){return BASE_LIB&&BASE_LIB.some(function(l){return bkey(l.n)===k})});
+      openModal('<h3 id="mtitle">Smazaná základní cvičení</h3><p class="hint">Vrať do knihovny, co chceš. Pokud máš vlastní cvičení se stejným názvem, zůstane ve knihovně a základní verze se ukáže až po jeho smazání.</p><div class="lrows">'+ks.map(function(k){var l=BASE_LIB.filter(function(q){return bkey(q.n)===k})[0];return '<div class="lrow"><div><b>'+esc(l.n)+'</b> <small>'+esc((CAT[l.c]||{n:''}).n)+'</small></div><button type="button" class="btn small" data-act="libunhide" data-id="'+esc(k)+'">Obnovit</button></div>'}).join('')+'</div><div class="dact"><button type="button" class="btn" data-act="libunhideall">Obnovit vše</button><button type="button" class="btn primary" data-act="closemodal">Hotovo</button></div>','mtitle')})();break;
+    case 'libunhide':delete HIDDEN[rid];Wdel('libhide/'+rid);rebuildLib();var rb=b.closest('.lrow');if(rb)rb.remove();renderMain();toast('Cvičení vráceno do knihovny');break;
+    case 'libunhideall':Object.keys(HIDDEN).forEach(function(k){if(BASE_LIB&&BASE_LIB.some(function(l){return bkey(l.n)===k})){delete HIDDEN[k];Wdel('libhide/'+k)}});rebuildLib();closeModal();renderAll();toast('Základní cvičení vrácena');break;
     case 'restorecats':Object.keys(CAT_OV).forEach(function(k){if(CAT_OV[k].hidden){var o3=clone(CAT_OV[k]);delete o3.hidden;CAT_OV[k]=o3;W('catov/'+k,o3)}});applyCats();rebuildLib();renderAll();toast('Zaměření obnovena');break;
     case 'dellib':openConfirm('Cvičení se smaže z knihovny. Už naplánované tréninky zůstanou beze změny.','dellib',rid);break;
     case 'copylib':var bl=LIB[+b.getAttribute('data-i')];if(bl)openExForm({name:bl.n,cat:bl.c,sets:bl.s,reps:bl.r,min:bl.m,rest:bl.p,desc:bl.d,video:bl.video||'',imgs:(bl.imgs||[]).slice(),gear:(bl.gear||[]).slice(),note:''},{id:null});break;
