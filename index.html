@@ -272,7 +272,7 @@ h1,h2,h3,p{margin:0;text-wrap:balance}
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .lrow small{color:var(--muted);font-size:13px;font-weight:500}
 .lrow .acts{flex-shrink:0}
-.lrow .hint{margin:2px 0 0}
+.lrow .hint{margin:2px 0 0}.lrx{padding:4px 0}.lxb{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;background:none;border:0;padding:8px 0;color:inherit;text-align:left;font:inherit;cursor:pointer;min-height:44px}.lxb .arr{color:var(--muted);width:12px;flex-shrink:0;padding-top:2px}.lxd{padding:0 0 14px 20px;display:flex;flex-direction:column;gap:10px}.lxd>p{margin:0;white-space:pre-line;line-height:1.5}
 .lgrp{margin-top:0}.lgrp .lgh{padding:0}.lgrp .lgt{padding:2px 0;min-height:44px;box-sizing:border-box}.knpom{margin-top:-14px}.knpom .sect{padding-top:6px}
 .lgrp h3{font:700 16px var(--display);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .lgrp details summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--muted)}
@@ -1363,7 +1363,7 @@ function moreHtml(){
     if(DEFERRED)h+='<button type="button" class="btn" data-act="install">Nainstalovat jako aplikaci</button>';
     else h+='<p class="hint">'+(ios?'Na iPhonu: klepni na Sdílet a pak na Přidat na plochu.':'V nabídce prohlížeče zvol Přidat na plochu nebo Nainstalovat aplikaci.')+'</p>';
   }
-  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 28. 11. · A</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
+  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 1. 12. · A</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
   return h;
 }
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
@@ -1518,8 +1518,13 @@ function knihovnaHtml(){
       h+=list.map(function(p){
         var l=p.l,spec=[];if(l.s&&l.r)spec.push(l.s+' × '+l.r);if(l.m)spec.push(l.m+' min');
         var key=l.custom?l.id:bkey(l.n);
-        return '<div class="lrow"><div><b>'+esc(l.n)+'</b> <small>'+spec.join(' · ')+((l.imgs||[]).length?(spec.length?' · ':'')+'obrázky '+l.imgs.length:'')+(l.video?' · video':'')+'</small>'+(l.d?'<div class="hint lclamp">'+esc(l.d)+'</div>':'')+'</div>'+
-          kdots('ex:'+key,l.custom?[['editlib','Upravit',l.id],['dellib','Smazat',l.id,'dng']]:[['editbase','Upravit',String(p.i)],['hidebase','Smazat',key,'dng']])+'</div>';
+        var xo=!!(view.lx&&view.lx[key]),im=safeImgs({imgs:l.imgs,name:l.n}),vv=safeUrl(l.video);
+        return '<div class="lrow lrx'+(xo?' open':'')+'"><button type="button" class="lxb" data-act="lexo" data-k="'+esc(key)+'" aria-expanded="'+xo+'"><span class="arr">'+(xo?'▾':'▸')+'</span><span><b>'+esc(l.n)+'</b> <small>'+spec.join(' · ')+(im.length?(spec.length?' · ':'')+'obrázky '+im.length:'')+(vv?' · video':'')+'</small></span></button>'+
+          kdots('ex:'+key,l.custom?[['editlib','Upravit',l.id],['dellib','Smazat',l.id,'dng']]:[['editbase','Upravit',String(p.i)],['hidebase','Smazat',key,'dng']])+'</div>'+
+          (xo?'<div class="lxd">'+(l.d?'<p>'+esc(l.d)+'</p>':'<p class="hint">Zatím bez popisu. Doplníš ho přes tři tečky → Upravit.</p>')+
+            (im.length?'<div class="gal">'+im.map(function(u,n){return '<button type="button" data-act="lzoom" data-k="'+esc(key)+'" data-n="'+n+'" aria-label="Zvětšit obrázek '+(n+1)+'"><img src="'+u+'" alt="Obrázek '+(n+1)+': '+esc(l.n)+'"></button>'}).join('')+'</div>':'')+
+            ((l.gear||[]).length?'<div class="gearline"><b>Pomůcky:</b> '+esc(l.gear.join(', '))+'</div>':'')+
+            (vv?'<div class="links"><a class="btn vid" href="'+esc(vv)+'" target="_blank" rel="noopener noreferrer">Otevřít video návod</a></div>':'')+'</div>':'');
       }).join('');
     }
     h+='</div>';
@@ -4072,6 +4077,8 @@ document.addEventListener('click',function(e){
     case 'hidegear':var hg=GEAR_DEF.filter(function(g){return bkey(g)===rid})[0];if(hg){GEAR_HID[rid]={n:hg,created:Date.now()};W('gearhide/'+rid,GEAR_HID[rid]);renderAll();toast('Pomůcka odebrána ze seznamu')}break;
     case 'restoregear':Object.keys(GEAR_HID).forEach(function(k){Wdel('gearhide/'+k)});GEAR_HID={};renderAll();toast('Pomůcky obnoveny');break;
     case 'delgear':var gk=b.getAttribute('data-id');if(CUSTOM_GEAR[gk]){delete CUSTOM_GEAR[gk];Wdel('gear/'+gk);renderAll();toast('Pomůcka odebrána ze seznamu')}break;
+    case 'lexo':var lk0=b.getAttribute('data-k');view.lx=view.lx||{};view.lx[lk0]=!view.lx[lk0];renderMain();break;
+    case 'lzoom':(function(){var lk=b.getAttribute('data-k'),l=LIB.filter(function(x){return (x.custom?x.id:bkey(x.n))===lk})[0];if(!l)return;var zs=safeImgs({imgs:l.imgs,name:l.n})[+b.getAttribute('data-n')];if(zs)openModal('<h3 id="mtitle">'+esc(l.n)+'</h3><img class="zoom" src="'+zs+'" alt="Obrázkový návod: '+esc(l.n)+'"><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div>')})();break;
     case 'cgtoggle':var gk2=b.getAttribute('data-k');view.lb=view.lb||{};view.lb[gk2]=(gk2==='gear'||gk2==='fam'||gk2==='rpast'||gk2.indexOf('pl:')===0||gk2.indexOf('cat:')===0)?!(view.lb[gk2]===true):((view.lb[gk2]===undefined)?false:!view.lb[gk2]);renderMain();break;
     case 'kmenu':var kk2=b.getAttribute('data-k');view.km=(view.km===kk2)?null:kk2;renderMain();fixMenus();break;
     case 'editbase':var eb=LIB[+rid];if(eb)openExForm({name:eb.n,cat:eb.c,sets:eb.s,reps:eb.r,min:eb.m,rest:eb.p,desc:eb.d,video:eb.video||'',imgs:(eb.imgs||[]).slice(),gear:(eb.gear||[]).slice(),note:''},{id:null,replace:bkey(eb.n)});break;
