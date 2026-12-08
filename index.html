@@ -580,6 +580,7 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .shsz{margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.shd{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.shd summary{cursor:pointer;font-weight:700;padding:6px 0}.subh small{font-weight:400;color:var(--muted);font-size:.8em}
 .pause{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.14);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pause b{font:700 28px var(--display);font-variant-numeric:tabular-nums}
+.lxb b.noimg{color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -1373,7 +1374,7 @@ function moreHtml(){
     if(DEFERRED)h+='<button type="button" class="btn" data-act="install">Nainstalovat jako aplikaci</button>';
     else h+='<p class="hint">'+(ios?'Na iPhonu: klepni na Sdílet a pak na Přidat na plochu.':'V nabídce prohlížeče zvol Přidat na plochu nebo Nainstalovat aplikaci.')+'</p>';
   }
-  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 8. 12. · F</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
+  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 8. 12. · J</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
   return h;
 }
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
@@ -1529,7 +1530,7 @@ function knihovnaHtml(){
         var l=p.l,spec=[];if(l.s&&l.r)spec.push(l.s+' × '+l.r);if(l.m)spec.push(l.m+' min');
         var key=l.custom?l.id:bkey(l.n);
         var xo=!!(view.lx&&view.lx[key]),im=safeImgs({imgs:l.imgs,name:l.n}),vv=safeUrl(l.video);
-        return '<div class="lrow lrx'+(xo?' open':'')+'"><button type="button" class="lxb" data-act="lexo" data-k="'+esc(key)+'" aria-expanded="'+xo+'"><span class="arr">'+(xo?'▾':'▸')+'</span><span><b>'+esc(l.n)+'</b> <small>'+spec.join(' · ')+(im.length?(spec.length?' · ':'')+'obrázky '+im.length:'')+(vv?' · video':'')+'</small></span></button>'+
+        return '<div class="lrow lrx'+(xo?' open':'')+'"><button type="button" class="lxb" data-act="lexo" data-k="'+esc(key)+'" aria-expanded="'+xo+'"><span class="arr">'+(xo?'▾':'▸')+'</span><span>'+((!im.length||NOIMG_TODO[l.n]||!l.custom&&(l.d||'').indexOf('Cíl cvičení')!==0)?'<b class="noimg">('+esc(l.n)+')</b>':'<b>'+esc(l.n)+'</b>')+' <small>'+spec.join(' · ')+(im.length?(spec.length?' · ':'')+'obrázky '+im.length:'')+(vv?' · video':'')+'</small></span></button>'+
           kdots('ex:'+key,l.custom?[['editlib','Upravit',l.id],['dellib','Smazat',l.id,'dng']]:[['editbase','Upravit',String(p.i)],['hidebase','Smazat',key,'dng']])+'</div>'+
           (xo?'<div class="lxd">'+(im.length?'<div class="gal lgal">'+im.map(function(u,n){return '<button type="button" data-act="lzoom" data-k="'+esc(key)+'" data-n="'+n+'" aria-label="Zvětšit obrázek '+(n+1)+'"><img src="'+u+'" alt="Obrázek '+(n+1)+': '+esc(l.n)+'"></button>'}).join('')+'</div>':'')+(l.d?descFmt(l.d):'<p class="hint">Zatím bez popisu. Doplníš ho přes tři tečky → Upravit.</p>')+
             
@@ -1788,8 +1789,8 @@ function specText(x){
   if(x.rest)p.push('pauza '+x.rest+' s');
   return p.join(' · ');
 }
-function libImgs(n){var l=LIB.filter(function(q){return q.n===n})[0];return l?(l.imgs||[]):[]}
-function safeImgs(x){var im=(x.imgs&&x.imgs.length)?x.imgs:libImgs(x.name);return im.filter(function(u){return typeof u==='string'&&u.indexOf('data:image/')===0})}
+function libImgs(n){n=(typeof LIB_REN!=='undefined'&&LIB_REN[n])||n;var nl=(n||'').toLowerCase();var l=LIB.filter(function(q){return q.n===n})[0]||LIB.filter(function(q){return q.n.toLowerCase()===nl})[0];return l?(l.imgs||[]):[]}
+function safeImgs(x){var li=libImgs(x.name);var im=li.length?li:((x.imgs&&x.imgs.length)?x.imgs:[]);return im.filter(function(u){return typeof u==='string'&&u.indexOf('data:image/')===0})}
 function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
 function descFmt(t,cls){
   var bl=String(t||'').replace(/\r/g,'').split(/\n\s*\n/),h='';
@@ -1849,14 +1850,22 @@ function gearAll(){
 function gearOf(items){var seen={},out=[];(items||[]).forEach(function(x){(x.gear||[]).forEach(function(g0){var g=gnorm(g0);if(!seen[g]){seen[g]=1;out.push(g)}})});var all=gearAll();return out.sort(function(a,b){var i=all.indexOf(a),j=all.indexOf(b);return (i<0?999:i)-(j<0?999:j)})}
 function gearChips(a){return a.map(function(g){return '<span class="chip gchip">'+esc(g)+'</span>'}).join('')}
 function bkey(n){var h=5381;for(var i=0;i<n.length;i++)h=((h<<5)+h+n.charCodeAt(i))|0;return 'h'+(h>>>0).toString(36)}
+var NOIMG_TODO={'Přihrávky na malou vzdálenost - s kličkou 4 typy':1};
 var LIB_REN={"Nahánění kolem kruhu a nahánění od kuželu po kužel":"Nahánění kolem kruhu","Přeskakování překážek s hlavičkou na konci": "Slalom / přeskoky a hlavička na konci"};
 var OLD_D={"Reakční starty":"Na signál partnera (zvuk nebo míč) se rozběhni na pět metrů. Startuj z různých poloh: ze stoje, z dřepu i z lehu.","Sprinty 30 m":"Start z vysokého postoje, plná rychlost na třiceti metrech. Zpět jdi krokem a mezi sériemi odpočívej.","Člunkový běh 5 a 10 m":"Rychlý běh mezi dvěma kužely, u každého prudké zabrždění a změna směru. Stav se do nízkého těžiště.","Skoky přes překážky":"Obounožné skoky přes nízké překážky bez zastavení. Dopadej měkce na přední část chodidla a hned se odraž.","Koordinační žebřík, různé vzory":"Střídej vzory kroků: dva dotyky v každém poli, boční kroky, přeskoky. Pracuj plynule se zpříma tělem.","Švihadlo":"Skoky přes švihadlo oběma nohama, střídavě a na jedné noze. Každá série trvá dvě minuty.","Rovnováha na jedné noze":"Stůj 30 sekund na jedné noze, potom stejnou nohou kontroluj míč. Obtížnější je zavřít oči nebo stát na polštáři.","Opičí dráha s míčem":"Dráha z kuželů, žebříku a nízkých překážek, na konci zakončení střelou. Důraz na plynulé přechody mezi úseky.","Rozcvičení pro rychlost":"Ostrá kolena před sebe, zakopávání pod sebe, předkopávání, ať mě ten kop posílá dopředu. Je to zaměřené na rychlost.","Statický strečink":"Každou polohu drž 30 sekund bez poskakování: stehna, lýtka, třísla, hýždě.","Válení na foam rolleru":"Pomalu válej lýtka, stehna a hýždě. Na bolestivých místech chvíli zůstaň.","Mobilita kyčlí a kotníků":"Kroužení v kyčlích, hluboké dřepy se zpomalením dole a kroužení kotníky. Pohybuj se pomalu a plynule.","Dřepy s vlastní vahou":"Nohy na šířku ramen, záda rovná. Jdi dolů, dokud nejsou stehna rovnoběžně se zemí.","Výpady":"Dlouhý krok vpřed, zadní koleno těsně nad zemí. Opakování počítej na každou nohu.","Kliky":"Tělo v jedné přímce, lokty vedené podél těla. Když to nejde, dělej kliky na kolenou.","Mostík na jedné noze":"Vleže na zádech zvedej boky s jednou nohou opřenou o zem. Posiluje hýždě a zadní stranu stehen.","Plank":"Opora na předloktích, tělo v jedné přímce. Každá série trvá 60 sekund.","Boční plank":"Opora o předloktí a bok nohy, tělo v jedné linii. Každá strana 30 sekund.","Souvislý běh 30 minut":"Rovnoměrné tempo, při kterém se ještě dokážeš bavit. Buduje základní vytrvalost.","Střídání rychlého a pomalého tempa":"Volný běh se střídáním rychlých a pomalých úseků, třeba minuta rychle a dvě minuty pomalu.","Přihrávky ve dvojicích":"Dva hráči stojí 8 až 10 metrů od sebe a hrají přihrávky po zemi na jeden a dva dotyky. Po pěti minutách střídejte nohy.","Zpracování míče po vzdušné přihrávce":"Partner ti hází míč z výšky. Zpracuj ho tlumením na prsou, stehnu nebo nártu tak, aby ti spadl k nohám.","Střelba z první":"Partner nahrává z boku a ty střílíš bez zpracování. Mířit na horní rohy brány, opěrná noha vedle míče.","Střelba po kličce":"Obejdi kužel nebo obránce kličkou a hned zakonči střelbou, nejpozději do dvou kroků.","Penalty":"Deset penalt v sérii, každou na jiný roh brány. Dívej se na míč, ne na brankáře.","Rebounder":"Trénink nožiček s rebounderem","Přihrávky na malou vzdálenost - s kličkou 4 typy":"Přihrávky na dva metry s kuličkou. Trenér klečí a hází míč přesně","Slalom / přeskoky a hlavička na konci":"Přeskakují se překážky 8ks a trenér pak nahodit mít a hráč se snaží zakončit hlavou do branky nebo vrátit trenérovi do ruk","Intervalový běh 4 × 4 min": "Čtyři čtyřminutové úseky v tempu na 85 až 90 % maximální tepové frekvence, mezi nimi tři minuty klusu.", "Žonglování": "Udržuj míč ve vzduchu stehnem, nártem a špičkou. Série dělej nejdřív pravou nohou, potom levou a nakonec střídavě.", "Vedení míče slalom mezi kužely": "Kužely v řadě po 1,5 m. Veď míč mezi nimi krátkými dotyky vnitřní a vnější stranou nohy, hlavu měj nahoře. Zpět jdi druhou nohou."};
+var LIB_DUP_CUT=1796760000000;
+function libNz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function libBaseMatch(n){var a=libNz(LIB_REN[n]||n);if(!a)return null;return (BASE_LIB||LIB).filter(function(q){var b=libNz(q.n);return a===b||(a.length>=8&&b.length>=8&&(a.indexOf(b)===0||b.indexOf(a)===0))})[0]||null}
 function rebuildLib(){
   if(!BASE_LIB)BASE_LIB=LIB.slice();
   ['Vedení míče slalom mezi kužely'].forEach(function(nm){var hk=bkey(nm);if(HIDDEN[hk]&&lsGet('shokee-fix-'+hk)!=='1'){delete HIDDEN[hk];Wdel('libhide/'+hk);lsSet('shokee-fix-'+hk,'1')}});
-  LIB.length=0;var cn={};Object.keys(CUSTOM_LIB).forEach(function(id){var nm=CUSTOM_LIB[id].name||'';cn[(LIB_REN[nm]||nm).toLowerCase()]=1});BASE_LIB.forEach(function(l){if(!HIDDEN[bkey(l.n)]&&!cn[l.n.toLowerCase()])LIB.push(l)});
-  Object.keys(CUSTOM_LIB).map(function(id){return {id:id,l:CUSTOM_LIB[id]}}).sort(function(a,b){return (a.l.created||0)-(b.l.created||0)}).forEach(function(o){
-    var l=o.l,ln=LIB_REN[l.name]||l.name,bb=BASE_LIB.filter(function(q){return q.n.toLowerCase()===(ln||'').toLowerCase()})[0]||{};LIB.push({n:ln,c:l.cat,s:l.sets,r:l.reps,m:l.min,p:l.rest,d:(l.desc&&!(bb.d&&OLD_D[bb.n]&&l.desc.replace(/\s+/g,' ').trim().toLowerCase()===OLD_D[bb.n].replace(/\s+/g,' ').trim().toLowerCase()))?l.desc:(bb.d||l.desc||''),video:l.video||bb.video||'',imgs:(l.imgs&&l.imgs.length)?l.imgs:(bb.imgs||[]),gear:(l.gear&&l.gear.length)?l.gear:(bb.gear||[]),custom:true,id:o.id});
+  LIB.length=0;var cn={},force={},keep={},seen={};
+  Object.keys(CUSTOM_LIB).sort(function(x,y){return (CUSTOM_LIB[y].created||0)-(CUSTOM_LIB[x].created||0)}).forEach(function(id){var c=CUSTOM_LIB[id],nm=c.name||'',bm=libBaseMatch(nm);
+    if(bm&&Math.max(c.created||0,c.ed||0)<LIB_DUP_CUT){force[bm.n]=1;return}
+    var k=libNz(LIB_REN[nm]||nm);if(seen[k])return;seen[k]=1;keep[id]=1;cn[(LIB_REN[nm]||nm).toLowerCase()]=1;if(bm)cn[bm.n.toLowerCase()]=1});
+  BASE_LIB.forEach(function(l){if((force[l.n]||!HIDDEN[bkey(l.n)])&&!cn[l.n.toLowerCase()])LIB.push(l)});
+  Object.keys(CUSTOM_LIB).filter(function(id){return keep[id]}).map(function(id){return {id:id,l:CUSTOM_LIB[id]}}).sort(function(a,b){return (a.l.created||0)-(b.l.created||0)}).forEach(function(o){
+    var l=o.l,ln=LIB_REN[l.name]||l.name,bb=libBaseMatch(ln)||{};LIB.push({n:ln,c:l.cat,s:l.sets,r:l.reps,m:l.min,p:l.rest,d:(l.desc&&!(bb.d&&OLD_D[bb.n]&&l.desc.replace(/\s+/g,' ').trim().toLowerCase()===OLD_D[bb.n].replace(/\s+/g,' ').trim().toLowerCase()))?l.desc:(bb.d||l.desc||''),video:l.video||bb.video||'',imgs:(bb.imgs&&bb.imgs.length)?bb.imgs:(l.imgs||[]),gear:(l.gear&&l.gear.length)?l.gear:(bb.gear||[]),custom:true,id:o.id});
   });
 }
 function mk(i,o){var l=LIB[i];var x={id:uid(),name:l.n,cat:l.c,sets:l.s,reps:l.r,min:l.m,rest:l.p,desc:l.d,note:'',video:l.video||'',imgs:[],gear:(l.gear||[]).slice(),done:false,ph:view.phase||1};for(var k in o)x[k]=o[k];return x}
@@ -3776,12 +3785,12 @@ function submitExForm(){
   var o={name:name,cat:$('f-cat').value,sets:num($('f-sets').value),reps:num($('f-reps').value),min:num($('f-min').value),rest:num($('f-rest').value),
     desc:$('f-desc').value.trim(),video:v,imgs:formImgs.slice(),gear:Array.prototype.map.call(document.querySelectorAll('#f-gear [data-gear]:checked'),function(i){return i.getAttribute('data-gear')}),note:$('f-note')?$('f-note').value.trim():''};
   if(exLib){
-    var lo={name:o.name,cat:o.cat,sets:o.sets,reps:o.reps,min:o.min,rest:o.rest,desc:o.desc,video:o.video,imgs:o.imgs,gear:o.gear,created:exLib.created||Date.now()};
+    var lo={name:o.name,cat:o.cat,sets:o.sets,reps:o.reps,min:o.min,rest:o.rest,desc:o.desc,video:o.video,imgs:o.imgs,gear:o.gear,created:exLib.created||Date.now(),ed:Date.now()};
     if(exLib.replace&&!HIDDEN[exLib.replace]){HIDDEN[exLib.replace]={n:o.name,created:Date.now()};W('libhide/'+exLib.replace,HIDDEN[exLib.replace])}
     var lid=exLib.id||uid();CUSTOM_LIB[lid]=lo;rebuildLib();W('lib/'+lid,lo);closeModal();renderAll();toast('Uloženo do knihovny');return;
   }
   if($('f-tolib')&&$('f-tolib').checked){
-    var lo2={name:o.name,cat:o.cat,sets:o.sets,reps:o.reps,min:o.min,rest:o.rest,desc:o.desc,video:o.video,imgs:o.imgs,gear:o.gear,created:Date.now()},lid2=uid();
+    var lo2={name:o.name,cat:o.cat,sets:o.sets,reps:o.reps,min:o.min,rest:o.rest,desc:o.desc,video:o.video,imgs:o.imgs,gear:o.gear,created:Date.now(),ed:Date.now()},lid2=uid();
     CUSTOM_LIB[lid2]=lo2;rebuildLib();W('lib/'+lid2,lo2);
   }
   var d=ensure(view.sel);
