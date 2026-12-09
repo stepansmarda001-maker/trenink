@@ -581,6 +581,16 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .pause{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.14);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pause b{font:700 28px var(--display);font-variant-numeric:tabular-nums}
 .lxb b.noimg{color:var(--muted);font-weight:600}
+.rsum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.rsum div{background:var(--pitch-2,#0b0b0c);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.rsum b{display:block;font:700 28px/1 var(--display);color:var(--xp)}.rsum span{font-size:13px;color:var(--muted)}
+.rlist{list-style:none;margin:0;padding:0}.ritem{padding:14px 0;border-bottom:1px solid var(--line)}.ritem:last-child{border-bottom:0}
+.rhead{display:flex;align-items:center;gap:8px}.rtitle{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);font:700 18px/1.2 var(--body);padding:4px 0;cursor:pointer;display:flex;gap:8px}.rtitle .arr{color:var(--muted);font-size:13px;padding-top:3px}
+.radd{white-space:nowrap}
+.rbody{display:flex;align-items:flex-end;gap:16px;margin:8px 0 4px 21px}.rpr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.rpr b{font:700 40px/1 var(--display);color:var(--ink)}.rpr i{font-style:normal;font-size:16px;color:var(--muted);font-weight:600}.rpr small{flex-basis:100%;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}.rcup{font-size:22px}
+.rimp{margin-left:auto;text-align:right;white-space:nowrap}.rimp b{display:block;font:700 24px/1 var(--display);color:var(--ok)}.rimp small{font-size:12px;color:var(--muted);line-height:1.2}
+.rspark{display:block;width:calc(100% - 21px);height:56px;margin:6px 0 2px 21px}
+.rmot{margin:6px 0 0 21px;font-size:15px;color:var(--ink)}
+.rhist{margin:6px 0 0 21px;background:none;border:0;padding:4px 0;color:var(--muted);font:600 14px var(--body);text-decoration:underline;cursor:pointer}
+.ritem .srows{margin-left:21px}
 </style>
 </head>
 <body>
@@ -1374,7 +1384,7 @@ function moreHtml(){
     if(DEFERRED)h+='<button type="button" class="btn" data-act="install">Nainstalovat jako aplikaci</button>';
     else h+='<p class="hint">'+(ios?'Na iPhonu: klepni na Sdílet a pak na Přidat na plochu.':'V nabídce prohlížeče zvol Přidat na plochu nebo Nainstalovat aplikaci.')+'</p>';
   }
-  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 8. 12. · K</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
+  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 9. 12. · A</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
   return h;
 }
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
@@ -2298,7 +2308,9 @@ function zdraviCore(){
 }
 /* rekordy: stránka */
 var REC_PRESETS=[{n:'Sprint 30 m',u:'s',b:'low'},{n:'Žonglování s míčem',u:'počet',b:'high'},{n:'Plank',u:'s',b:'high'},{n:'Běh na 1 km',u:'min',b:'low'},{n:'Skok daleký z místa',u:'cm',b:'high'},{n:'Slalom mezi kužely',u:'s',b:'low'},{n:'Kliky',u:'počet',b:'high'}];
+function recFixDir(){Object.keys(CUSTOM_RECS).forEach(function(id){var r=CUSTOM_RECS[id];if(r.better==='low'||lsGet('shokee-recdir-'+id)==='1')return;var n=libNz(r.name),u=String(r.unit||'').trim().toLowerCase();if(/^(s|sec|sek|min|m:s)$/.test(u)&&/sprint|clunk|beh(?!s)|slalom|skok/.test(n)&&!/plank|vydr/.test(n)){var o=clone(r);o.better='low';CUSTOM_RECS[id]=o;W('rec/'+id,o)}lsSet('shokee-recdir-'+id,'1')})}
 function rekordyHtml(){
+  recFixDir();
   var ids=Object.keys(CUSTOM_RECS).sort(function(a,b){return (CUSTOM_RECS[a].created||0)-(CUSTOM_RECS[b].created||0)});
   var h='<section class="panel"><div class="sect"><div class="sect-h"><h2>Rekordy</h2><button class="btn primary" data-act="newrec">'+IC.plus+'Nový rekord</button></div>'+
     '<p class="hint">Měř se sám se sebou. Zapisuj výsledky a sleduj, jak se zlepšuješ. Za každé zapsání je 10 XP, za překonání rekordu 50 XP.</p>';
@@ -2306,26 +2318,40 @@ function rekordyHtml(){
     h+='<div class="empty"><b>Zatím žádný rekord</b>Vyber si něco na zkoušku nebo vytvoř vlastní disciplínu.</div><div class="chips presets">'+REC_PRESETS.map(function(x,i){return '<button type="button" data-act="prec" data-i="'+i+'">'+esc(x.n)+'</button>'}).join('')+'</div>';
     return h+'</div></section>';
   }
+  var mk=key(new Date()).slice(0,7),brk=0,impr=[];
+  ids.forEach(function(id){var r=CUSTOM_RECS[id],en=recEntries(r),cur=null;en.forEach(function(e){if(cur===null||betterV(e.v,cur,r.better)){if(cur!==null&&e.d.slice(0,7)===mk)brk++;cur=e.v}});var p=recProg(r,en);if(p&&p.pct>0)impr.push(1)});
+  h+='<div class="rsum"><div><b>'+brk+'</b><span>'+(brk===1?'rekord':brk>=2&&brk<=4?'rekordy':'rekordů')+' překonáno tento měsíc</span></div>'+'<div><b>'+impr.length+' z '+ids.length+'</b><span>disciplín, ve kterých ses zlepšil</span></div>'+'</div>';
   h+='</div></section>';
+  h+='<section class="panel"><div class="sect"><ul class="rlist">';
   ids.forEach(function(id){
-    var r=CUSTOM_RECS[id],en=recEntries(r),best=recBest(r),last=en[en.length-1],open=!!view.recopen[id];
-    var vs=en.slice(-8),mn=Math.min.apply(null,vs.map(function(e){return e.v})),mx=Math.max.apply(null,vs.map(function(e){return e.v}));
-    h+='<section class="panel rcard"><div class="sect"><div class="sect-h"><h2>'+esc(r.name)+'</h2><button class="btn primary" data-act="addentry" data-id="'+id+'">'+IC.plus+'Zapsat výsledek</button></div>';
-    if(!best)h+='<p class="evt-meta">Zatím žádný výsledek.</p>';
-    else{
-      h+='<div class="rec"><div><b>'+esc(fmtV(best.v,r.unit))+'</b><span>osobní rekord · '+esc(fmt(parse(best.d),{day:'numeric',month:'numeric',year:'numeric'}))+'</span></div><div><b>'+esc(fmtV(last.v,r.unit))+'</b><span>poslední výsledek</span></div><div><b>'+en.length+'</b><span>zápisů</span></div></div>';
-      h+='<div class="rbars" role="img" aria-label="Posledních '+vs.length+' výsledků">'+vs.map(function(e){
-        var pct=mx===mn?60:Math.round(20+80*((r.better==='low'?(mx-e.v):(e.v-mn))/(mx-mn)));
-        return '<span class="rb'+(e===best?' top':'')+'" style="height:'+pct+'%" title="'+esc(fmtV(e.v,r.unit))+'"></span>';
-      }).join('')+'</div><p class="hint">'+(r.better==='low'?'Čím nižší hodnota, tím lepší.':'Čím vyšší hodnota, tím lepší.')+' Zlatý sloupec je rekord.</p>';
-    }
-    h+='<div class="acts"><button class="btn" data-act="togrec" data-id="'+id+'" aria-expanded="'+open+'">Historie ('+en.length+')</button><button class="btn" data-act="editrec" data-id="'+id+'">Upravit</button><button class="btn" data-act="delrec" data-id="'+id+'">Smazat</button></div>';
+    var r=CUSTOM_RECS[id],en=recEntries(r),best=recBest(r),last=en[en.length-1],open=!!view.recopen[id],u=/^po[cč]et$/i.test(String(r.unit||'').trim())?'':(r.unit||'');
+    h+='<li class="ritem'+(open?' open':'')+'"><div class="rhead"><button type="button" class="rtitle" data-act="togrec" data-id="'+id+'" aria-expanded="'+open+'"><span class="arr">'+(open?'▾':'▸')+'</span>'+esc(r.name)+'</button>'+
+      '<button type="button" class="btn small primary radd" data-act="addentry" data-id="'+id+'" aria-label="Zapsat výsledek: '+esc(r.name)+'">'+IC.plus+'Zapsat</button>'+
+      kdots('rec:'+id,[['editrec','Upravit',id],['delrec','Smazat',id,'dng']])+'</div>';
+    if(!best){h+='<p class="rmot">Zatím žádný výsledek. Zapiš první a máš rekord.</p></li>';return}
+    var p=recProg(r,en),mot;
+    if(en.length===1)mot='První zápis je tvůj rekord. Příště ho zkus překonat.';
+    else if(last===best)mot='🔥 Poslední pokus je nový rekord!';
+    else{var gap=Math.abs(best.v-last.v);mot='Do rekordu chybí '+esc(fmtV(Math.round(gap*100)/100,u))+'. Dáš to!'}
+    h+='<div class="rbody"><div class="rpr"><span class="rcup" aria-hidden="true">🏆</span><b>'+esc(String(best.v).replace('.',','))+'</b><i>'+esc(u)+'</i><small>rekord · '+esc(fmt(parse(best.d),{day:'numeric',month:'numeric'}))+'</small></div>'+
+      (p&&p.pct>0?'<div class="rimp"><b>'+(r.better==='low'?'−':'+')+esc(fmtV(Math.round(p.d*100)/100,u))+'</b><small>zlepšení<br>od začátku</small></div>':'')+'</div>'+
+      (en.length>1?recSpark(r,en,best):'')+'<p class="rmot">'+mot+'</p>';
     if(open)h+='<ul class="srows">'+en.slice().reverse().map(function(e){
-      return '<li class="srow"><div class="sd">'+esc(fmt(parse(e.d),{day:'numeric',month:'numeric'}))+'</div><div class="sm"><b>'+esc(fmtV(e.v,r.unit))+'</b>'+(e===best?' <small>rekord</small>':'')+(e.note?'<div class="hint">'+esc(e.note)+'</div>':'')+'</div><button class="btn small" data-act="delentry" data-id="'+id+'" data-e="'+e.id+'">Smazat</button></li>';
+      return '<li class="srow"><div class="sd">'+esc(fmt(parse(e.d),{day:'numeric',month:'numeric'}))+'</div><div class="sm"><b>'+esc(fmtV(e.v,u))+'</b>'+(e===best?' <small>🏆 rekord</small>':'')+(e.note?'<div class="hint">'+esc(e.note)+'</div>':'')+'</div><button class="btn small" data-act="delentry" data-id="'+id+'" data-e="'+e.id+'">Smazat</button></li>';
     }).join('')+'</ul>';
-    h+='</div></section>';
+    else if(en.length>1)h+='<button type="button" class="rhist" data-act="togrec" data-id="'+id+'">Historie ('+en.length+' zápisů)</button>';
+    h+='</li>';
   });
-  return h;
+  return h+'</ul></div></section>';
+}
+function recProg(r,en){if(!en||en.length<2)return null;var a=en[0].v,b=recBest(r).v;if(!a)return null;var pct=r.better==='low'?(a-b)/a:(b-a)/a;return {pct:Math.round(pct*100),d:Math.abs(b-a)}}
+function recSpark(r,en,best){
+  var vs=en.slice(-12),W=300,H=56,P=6,mn=Math.min.apply(null,vs.map(function(e){return e.v})),mx=Math.max.apply(null,vs.map(function(e){return e.v}));
+  function y(v){if(mx===mn)return H/2;var t=(v-mn)/(mx-mn);if(r.better==='low')t=1-t;return H-P-t*(H-2*P)}
+  function x(i){return vs.length<2?W/2:P+i*(W-2*P)/(vs.length-1)}
+  var pts=vs.map(function(e,i){return x(i).toFixed(1)+','+y(e.v).toFixed(1)}).join(' ');
+  return '<svg class="rspark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Vývoj posledních '+vs.length+' výsledků, nahoře je lepší"><polyline points="'+pts+'" fill="none" stroke="#9db9e0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
+    vs.map(function(e,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(e.v).toFixed(1)+'" r="'+(e===best?5:3)+'" fill="'+(e===best?'#e0a800':'#9db9e0')+'" vector-effect="non-scaling-stroke"/>'}).join('')+'</svg>';
 }
 var recCtx=null;
 function openRecForm(id,pre){
