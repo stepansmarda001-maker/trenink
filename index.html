@@ -589,7 +589,10 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;
 .rhead .kdots{margin:-6px -6px 0 0}
 .rbody{display:block;margin:6px 0 0}.rpr{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}.rpr b{font:700 34px/1 var(--display);color:var(--ink)}.rpr i{font-style:normal;font-size:14px;color:var(--muted);font-weight:600}.rpr small{flex-basis:100%;color:var(--muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}.rcup{font-size:18px}
 .rimp{margin-top:6px;white-space:nowrap}.rimp b{font:700 18px/1 var(--display);color:var(--ok)}.rimp small{font-size:12px;color:var(--muted);margin-left:4px}
-.rspark{display:block;width:100%;height:40px;margin:6px 0 0}
+.rspark{display:block;width:100%;height:44px;margin:8px 0 0}.rcnt{font-size:12px;color:var(--muted);margin-top:-4px;margin-bottom:10px}.rcnt .rup{color:var(--ok);font-weight:700}
+.rgoal{margin-top:10px}.rgl{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.rgl span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.rgl b{font:700 18px/1 var(--display);color:var(--xp);white-space:nowrap}
+.rbar{height:10px;border-radius:999px;background:var(--line);margin:6px 0 3px;overflow:hidden}.rbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e0a800,#ffd60a)}
+.rlast{font-size:11px;color:var(--muted)}
 .rmot{margin:6px 0 10px;font-size:13px;color:var(--ink);flex:1}
 .radd{width:100%;justify-content:center;margin-top:auto}
 .ritem .srows{margin:4px 0 10px}
@@ -1386,7 +1389,7 @@ function moreHtml(){
     if(DEFERRED)h+='<button type="button" class="btn" data-act="install">Nainstalovat jako aplikaci</button>';
     else h+='<p class="hint">'+(ios?'Na iPhonu: klepni na Sdílet a pak na Přidat na plochu.':'V nabídce prohlížeče zvol Přidat na plochu nebo Nainstalovat aplikaci.')+'</p>';
   }
-  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 9. 12. · B</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
+  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 9. 12. · G</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
   return h;
 }
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
@@ -2331,13 +2334,21 @@ function rekordyHtml(){
     h+='<li class="ritem'+(open?' open':'')+'"><div class="rhead"><button type="button" class="rtitle" data-act="togrec" data-id="'+id+'" aria-expanded="'+open+'">'+esc(r.name)+'</button>'+
       kdots('rec:'+id,[['togrec','Historie',id],['editrec','Upravit',id],['delrec','Smazat',id,'dng']])+'</div>';
     if(!best){h+='<p class="rmot">Zatím bez výsledku. Zapiš první a máš rekord.</p>'+addB+'</li>';return}
-    var p=recProg(r,en),mot;
-    if(en.length===1)mot='Zkus ho překonat!';
-    else if(last===best)mot='🔥 Nový rekord!';
-    else{var gap=Math.abs(best.v-last.v);mot='Chybí '+esc(fmtV(Math.round(gap*100)/100,u))+'. Dáš to!'}
-    h+='<div class="rbody"><div class="rpr"><span class="rcup" aria-hidden="true">🏆</span><b>'+esc(String(best.v).replace('.',','))+'</b><i>'+esc(u)+'</i><small>rekord · '+esc(fmt(parse(best.d),{day:'numeric',month:'numeric'}))+'</small></div>'+
-      (p&&p.pct>0?'<div class="rimp"><b>'+(r.better==='low'?'−':'+')+esc(fmtV(Math.round(p.d*100)/100,u))+'</b><small>od začátku</small></div>':'')+'</div>'+
-      (en.length>1?recSpark(r,en,best):'')+'<p class="rmot">'+mot+'</p>';
+    var p=recProg(r,en),tg=recTarget(r,en,best),first=en[0],fl=function(v){return esc(String(v).replace('.',','))};
+    var lo=r.better==='low',span=Math.abs(tg-first.v),pct;
+    if(span>0&&first!==best)pct=Math.round(100*Math.abs(last.v-first.v)/span*(betterV(last.v,first.v,r.better)||last.v===first.v?1:0));
+    else pct=Math.round(100*(lo?tg/last.v:last.v/tg));
+    pct=Math.max(4,Math.min(98,pct||0));
+    var gap=Math.round(Math.abs(tg-last.v)*1000)/1000,mot;
+    if(last===best&&en.length>1)mot='🔥 Nový rekord! Další cíl je nastavený.';
+    else if(en.length===1)mot='Tvůj první rekord. Teď zkus cíl!';
+    else mot='Do cíle chybí '+fl(gap)+(u?' '+esc(u):'')+'. Dáš to!';
+    h+='<div class="rbody"><div class="rpr"><span class="rcup" aria-hidden="true">🏆</span><b>'+fl(best.v)+'</b><i>'+esc(u)+'</i><small>rekord · '+esc(fmt(parse(best.d),{day:'numeric',month:'numeric'}))+'</small></div></div>'+
+      '<div class="rgoal"><div class="rgl"><span>Cíl</span><b>🎯 '+fl(tg)+(u?' '+esc(u):'')+'</b></div>'+
+      '<div class="rbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Cesta k dalšímu cíli"><i style="width:'+pct+'%"></i></div>'+
+      '<small class="rlast">poslední: '+fl(last.v)+(u?' '+esc(u):'')+'</small></div>'+
+      '<p class="rmot">'+mot+'</p>'+
+      (en.length>1?'<div class="rcnt">začátek '+fl(first.v)+(p&&p.pct>0?' · <b class="rup">'+(lo?'−':'+')+fl(Math.round(p.d*100)/100)+'</b>':'')+'</div>':'');
     if(open)h+='<ul class="srows">'+en.slice().reverse().map(function(e){
       return '<li class="srow"><div class="sd">'+esc(fmt(parse(e.d),{day:'numeric',month:'numeric'}))+'</div><div class="sm"><b>'+esc(fmtV(e.v,u))+'</b>'+(e===best?' <small>🏆 rekord</small>':'')+(e.note?'<div class="hint">'+esc(e.note)+'</div>':'')+'</div><button class="btn small" data-act="delentry" data-id="'+id+'" data-e="'+e.id+'">Smazat</button></li>';
     }).join('')+'</ul>';
@@ -2345,14 +2356,28 @@ function rekordyHtml(){
   });
   return h+'</ul></div></section>';
 }
+function recDec(en){var d=0;en.forEach(function(e){var m=String(e.v).split('.')[1];if(m)d=Math.max(d,Math.min(2,m.length))});return d}
+function recTarget(r,en,best){var b=best.v,lo=r.better==='low';
+  if(r.goal!=null&&r.goal!==''&&isFinite(+r.goal)&&betterV(+r.goal,b,r.better))return +r.goal;
+  var d=recDec(en);
+  if(lo){var st=d>=2?0.05:d===1?0.1:1,t=Math.floor((b*0.99)/st)*st;if(t>=b-1e-9)t=b-st;t=Math.round(t*100)/100;return t>0?t:b}
+  var st2=b>=100?5:b>=30?2:1,t2=Math.ceil((b*1.03)/st2)*st2;if(t2<=b)t2=b+st2;return t2}
 function recProg(r,en){if(!en||en.length<2)return null;var a=en[0].v,b=recBest(r).v;if(!a)return null;var pct=r.better==='low'?(a-b)/a:(b-a)/a;return {pct:Math.round(pct*100),d:Math.abs(b-a)}}
 function recSpark(r,en,best){
-  var vs=en.slice(-12),W=300,H=56,P=6,mn=Math.min.apply(null,vs.map(function(e){return e.v})),mx=Math.max.apply(null,vs.map(function(e){return e.v}));
+  var W=300,H=56,P=8,vs=en,mn=Math.min.apply(null,vs.map(function(e){return e.v})),mx=Math.max.apply(null,vs.map(function(e){return e.v}));
   function y(v){if(mx===mn)return H/2;var t=(v-mn)/(mx-mn);if(r.better==='low')t=1-t;return H-P-t*(H-2*P)}
   function x(i){return vs.length<2?W/2:P+i*(W-2*P)/(vs.length-1)}
-  var pts=vs.map(function(e,i){return x(i).toFixed(1)+','+y(e.v).toFixed(1)}).join(' ');
-  return '<svg class="rspark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Vývoj posledních '+vs.length+' výsledků, nahoře je lepší"><polyline points="'+pts+'" fill="none" stroke="#9db9e0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
-    vs.map(function(e,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+y(e.v).toFixed(1)+'" r="'+(e===best?5:3)+'" fill="'+(e===best?'#e0a800':'#9db9e0')+'" vector-effect="non-scaling-stroke"/>'}).join('')+'</svg>';
+  P=8;var cur=null,steps=[],nrec=0,pend=[];
+  vs.forEach(function(e,i){var isR=cur===null||betterV(e.v,cur,r.better);if(isR){cur=e.v;nrec++;steps.push({i:i,k:nrec-1})}else pend.push({i:i,k:nrec-1})});
+  var top=Math.max(1,nrec-1);y=function(k){return nrec<2?H/2:H-P-k*(H-2*P)/top};
+  steps.forEach(function(st){st.v=st.k});
+  var dots=pend.map(function(o){return '<circle cx="'+x(o.i).toFixed(1)+'" cy="'+Math.min(H-2,y(o.k)+7).toFixed(1)+'" r="2.5" fill="var(--muted)" opacity=".6"/>'}).join('');
+  var d='M'+x(0).toFixed(1)+','+y(steps[0].v).toFixed(1);
+  steps.forEach(function(st,k){if(k===0)return;d+=' H'+x(st.i).toFixed(1)+' V'+y(st.v).toFixed(1)});
+  d+=' H'+x(vs.length-1).toFixed(1);
+  var fill=d+' V'+H+' H'+x(0).toFixed(1)+' Z';
+  return '<svg class="rspark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Schody rekordů: '+nrec+' rekordů z '+vs.length+' zápisů"><path d="'+fill+'" fill="#e0a800" opacity=".14"/><path d="'+d+'" fill="none" stroke="#e0a800" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+dots+
+    steps.map(function(st){return '<circle cx="'+x(st.i).toFixed(1)+'" cy="'+y(st.v).toFixed(1)+'" r="3.5" fill="#e0a800" vector-effect="non-scaling-stroke"/>'}).join('')+'</svg><div class="rcnt">'+nrec+' '+(nrec===1?'rekord':nrec<5?'rekordy':'rekordů')+' · '+vs.length+' '+(vs.length===1?'zápis':vs.length<5?'zápisy':'zápisů')+'</div>';
 }
 var recCtx=null;
 function openRecForm(id,pre){
@@ -2362,12 +2387,12 @@ function openRecForm(id,pre){
     '<div class="fld"><label for="rc-name">Název disciplíny</label><input id="rc-name" type="text" maxlength="50" value="'+esc(nm)+'" placeholder="např. Sprint 30 m" autocomplete="off"></div>'+
     '<div class="g2"><div class="fld"><label for="rc-unit">Jednotka</label><input id="rc-unit" type="text" maxlength="12" value="'+esc(un)+'" placeholder="s, m, cm, počet" autocomplete="off"></div>'+
     '<div class="fld"><label for="rc-dir">Co je lepší</label><select id="rc-dir"><option value="high"'+(bt==='high'?' selected':'')+'>Vyšší hodnota</option><option value="low"'+(bt==='low'?' selected':'')+'>Nižší hodnota (čas)</option></select></div></div>'+
-    '<div class="err" id="f-err" role="alert"></div><div class="dact"><button type="button" class="btn" data-act="closemodal">Zrušit</button><button type="submit" class="btn primary">Uložit</button></div></form>','rc-name');
+    '<div class="fld"><label for="rc-goal">Vlastní další cíl (nepovinné)</label><input id="rc-goal" type="text" inputmode="decimal" maxlength="10" value="'+esc(id&&x.goal!=null?String(x.goal).replace('.',','):'')+'" placeholder="Nech prázdné a cíl nastaví aplikace" autocomplete="off"><small class="hint">Až ho překonáš, aplikace zase nastaví další cíl sama.</small></div>'+'<div class="err" id="f-err" role="alert"></div><div class="dact"><button type="button" class="btn" data-act="closemodal">Zrušit</button><button type="submit" class="btn primary">Uložit</button></div></form>','rc-name');
 }
 function submitRec(){
   var n=$('rc-name').value.trim();if(!n){$('f-err').textContent='Napiš název disciplíny.';return}
   var id=recCtx.id||uid(),o=recCtx.id?clone(CUSTOM_RECS[id]):{entries:[],created:Date.now()};
-  o.name=n;o.unit=$('rc-unit').value.trim();o.better=$('rc-dir').value;
+  o.name=n;o.unit=$('rc-unit').value.trim();o.better=$('rc-dir').value;var gv=String($('rc-goal').value||'').trim().replace(',','.');if(gv&&!isFinite(+gv)){$('f-err').textContent='Cíl napiš jako číslo.';return}o.goal=gv?+gv:null;
   CUSTOM_RECS[id]=o;W('rec/'+id,o);closeModal();renderAll();
 }
 function openEntryForm(id){
