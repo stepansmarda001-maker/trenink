@@ -1400,7 +1400,7 @@ function moreHtml(){
     if(DEFERRED)h+='<button type="button" class="btn" data-act="install">Nainstalovat jako aplikaci</button>';
     else h+='<p class="hint">'+(ios?'Na iPhonu: klepni na Sdílet a pak na Přidat na plochu.':'V nabídce prohlížeče zvol Přidat na plochu nebo Nainstalovat aplikaci.')+'</p>';
   }
-  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 10. 12. · ZK</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
+  h+='<h4>Data</h4><button type="button" class="btn" data-act="backup">Záloha a synchronizace</button><button type="button" class="btn" data-act="refreshapp" style="margin-top:8px">Načíst novou verzi aplikace</button><p class="hint" style="margin:6px 0 0">Stáhne nejnovější verzi stránky. Tvoje data zůstanou.</p><button type="button" class="btn" data-act="cosreset" style="margin-top:8px">Vrátit XP za koupené věci</button><p class="hint" style="margin:6px 0 0">Zruší všechny nákupy v šatně a rámečky a vrátí za ně XP. Bobr dostane zpátky výchozí oblečení. Tréninky a XP zůstanou.</p><p class="hint" style="text-align:center;margin:18px 0 4px"><b>Shokee</b><br>Show up. Keep going.<br><small style="opacity:.7">verze 10. 12. · ZL</small></p><div class="dact"><button type="button" class="btn" data-act="closemodal">Zavřít</button></div></div>';
   return h;
 }
 function download(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
@@ -2461,11 +2461,11 @@ var SHWK=[[0.5,'½ týdne'],[1,'1 týden'],[4.3,'1 měsíc'],[13,'3 měsíce'],[
 function paceLine(P){return 'Teď získává asi <b>'+P.w+' XP za týden</b> '+(P.real?'(podle posledních '+P.days+' dní).':'(odhad, zatím málo dat).')}
 function shopGuide(P){
   var rows=[2,3,4,5,7].map(function(n){return '<tr><td>'+n+'× týdně</td><td>~'+paceEst(n,60)+' XP</td></tr>'}).join('');
-  return '<details class="shd shguide"><summary>Jak nastavit ceny odměn</summary>'+
+  return '<div class="shguide">'+
     '<p class="hint"><b>Jak se sbírají body:</b> 1 XP za každou minutu tréninku, kroužku i zápasu. Snaha 8 z 10 = plné body, 9 a 10 trochu víc, méně snahy = méně bodů (nejméně polovina). Za týden aspoň se 3 dny tréninku je bonus +100 a za každý další den +30.</p>'+
     '<p class="hint"><b>Kolik je to za týden</b> (tréninky po hodině):</p><table class="shtab">'+rows+'</table>'+
     '<p class="hint">'+paceLine(P)+'</p>'+
-    '<p class="hint"><b>Doporučení:</b> cenu odvoď od toho, jak dlouho má dítě trénovat. Drobnost za pár dní, malá odměna za týden, střední za měsíc, velká za 3 měsíce, hlavní cíl za půl roku. Při přidání odměny stačí vybrat dobu a cenu dopočítáme. Jednou nastavenou cenu už neměň, ať dítě ví, na co šetří. Když bude trénovat víc, dostane ji dřív.</p></details>';
+    '<p class="hint"><b>Doporučení:</b> cenu odvoď od toho, jak dlouho má dítě trénovat. Drobnost za pár dní, malá odměna za týden, střední za měsíc, velká za 3 měsíce, hlavní cíl za půl roku. Při přidání odměny stačí vybrat dobu a cenu dopočítáme. Jednou nastavenou cenu už neměň, ať dítě ví, na co šetří. Když bude trénovat víc, dostane ji dřív.</p></div>';
 }
 var SHOPPACE=1000;
 function shopSize(c){var w=c/SHOPPACE;return w<=1.5?0:w<=5?1:2}
@@ -2474,7 +2474,7 @@ function shopHtml(S){
   var P=xpPace();SHOPPACE=P.w;
   var spent=spentXP(),bal=Math.max(0,S.xp-S.sxp-spent),allIds=Object.keys(CUSTOM_SHOP).sort(function(a,b){return (CUSTOM_SHOP[a].cost||0)-(CUSTOM_SHOP[b].cost||0)}),ids=allIds.filter(function(i){return !CUSTOM_SHOP[i].fin});
   view.sh=view.sh||{};
-  var h='<section class="panel shoppanel"><div class="sect"><div class="sect-h shh"><h2>Moje odměny</h2><div class="shbal"><b>'+bal+' XP</b><span>k utracení'+(spent?' · utraceno '+spent:'')+'</span></div>'+kdots('shop',[['newshop','Přidat odměnu','x']])+'</div>';
+  var h='<section class="panel shoppanel"><div class="sect"><div class="sect-h shh"><h2>Moje odměny</h2><div class="shbal"><b>'+bal+' XP</b><span>k utracení'+(spent?' · utraceno '+spent:'')+'</span></div>'+kdots('shop',[['newshop','Přidat odměnu','x'],['shopguide','Jak nastavit ceny odměn','x']])+'</div>';
   function item(i){
     var r=CUSTOM_SHOP[i],ok=bal>=r.cost,pct=Math.min(100,Math.round(bal/r.cost*100));
     return '<li class="shopi"><div class="gh"><b>'+esc(r.name)+'</b><span class="cost">'+r.cost+' XP</span></div>'+(!ok?'<div class="hint">Při tvém tempu '+wkTxt((r.cost-bal)/P.w)+'</div>':'')+(r.note?'<div class="hint">'+esc(r.note)+'</div>':'')+
@@ -2506,7 +2506,6 @@ function shopHtml(S){
   }
   var pend=cl.filter(function(o){return !o.c.done}),dn=cl.filter(function(o){return o.c.done});
   if(pend.length)h+='<h3 class="subh">Čeká na předání <small>('+pend.length+')</small></h3><ul class="srows">'+pend.map(crow).join('')+'</ul>';
-  h+=shopGuide(P);
   if(dn.length)h+='<details class="shd" data-shopd="done"'+(view.sh.done?' open':'')+'><summary>Co už jsem dostal <small>('+dn.length+')</small></summary><ul class="srows">'+dn.map(crow).join('')+'</ul></details>';
   return h+'</div></section>';
 }
@@ -2516,7 +2515,7 @@ function openShopForm(id){
   var sel=function(idv,arr,v,suf){return '<select id="'+idv+'">'+arr.map(function(a){return '<option value="'+a+'"'+(+v===a?' selected':'')+'>'+a+suf+'</option>'}).join('')+'</select>'};
   var calc='<div class="shcalc"><p class="hint" id="sh-pace">'+paceLine(P)+'</p>'+
     (P.real?'':'<div class="shsel"><label>Tréninků týdně '+sel('sh-n',[1,2,3,4,5,6,7],P.n,'×')+'</label><label>Délka '+sel('sh-len',[30,45,60,75,90,120],P.len,' min')+'</label></div>')+
-    '<div class="lkl">Za jak dlouho má odměnu získat?</div><div class="presets">'+SHWK.map(function(a){return '<button type="button" data-act="shwk" data-id="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div></div>';
+    '<button type="button" class="lnk" data-act="shopguide2">Jak nastavit ceny odměn?</button><div class="lkl">Za jak dlouho má odměnu získat?</div><div class="presets">'+SHWK.map(function(a){return '<button type="button" data-act="shwk" data-id="'+a[0]+'">'+a[1]+'</button>'}).join('')+'</div></div>';
   openModal('<h3 id="mtitle">'+(id?'Upravit odměnu':'Nová odměna')+'</h3><form id="shopform" novalidate>'+
     '<div class="fld"><label for="sh-name">Odměna</label><input id="sh-name" type="text" maxlength="80" value="'+esc(x.name)+'" placeholder="např. Zmrzlina" autocomplete="off"></div>'+
     calc+'<div class="fld"><label for="sh-cost">Cena v XP</label><input id="sh-cost" type="number" inputmode="numeric" min="1" max="100000" value="'+x.cost+'"><small class="hint" id="sh-wk">'+shWkHint(x.cost,P)+'</small></div>'+
@@ -4155,6 +4154,8 @@ document.addEventListener('click',function(e){
     case 'editteam':openTeamForm(curTeam);break;
     case 'son':var tm=clone(D.teams[curTeam]);tm.son=(sonP()&&sonP().id===rid&&tm.son)?'':rid;D.teams[curTeam]=tm;W('teams/'+curTeam,tm);scheduleRender();break;
     case 'newshop':openShopForm(null);break;
+    case 'shopguide2':(function(){var g=$('sh-guide');if(g){g.remove();return}var c=document.querySelector('.shcalc');if(c){var d=document.createElement('div');d.id='sh-guide';d.innerHTML=shopGuide(shopCtx.P);c.appendChild(d)}})();break;
+    case 'shopguide':view.km=null;scheduleRender();openModal('<h3 id="mtitle" tabindex="-1">Jak nastavit ceny odměn</h3>'+shopGuide(xpPace())+'<div class="acts"><button type="button" class="btn primary" data-act="closemodal">Rozumím</button></div>');break;
     case 'editshop':openShopForm(rid);break;
     case 'shwk':if(shopCtx&&$('sh-cost')){$('sh-cost').value=niceCost(shopCtx.P.w*(+rid));shRecalc()}break;
     case 'delshop':delete CUSTOM_SHOP[rid];Wdel('shop/'+rid);closeModal();renderAll();toast('Odměna smazána');break;
